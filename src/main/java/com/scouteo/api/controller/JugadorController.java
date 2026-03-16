@@ -1,0 +1,48 @@
+package com.scouteo.api.controller;
+
+import com.scouteo.api.dto.JugadorCreateRequest;
+import com.scouteo.api.dto.JugadorDTO;
+import com.scouteo.api.dto.JugadorUpdateRequest;
+import com.scouteo.api.service.JugadorService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/jugadores")
+@RequiredArgsConstructor
+public class JugadorController {
+
+    private final JugadorService jugadorService;
+
+    @GetMapping
+    public ResponseEntity<List<JugadorDTO>> findAll() {
+        return ResponseEntity.ok(jugadorService.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<JugadorDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(jugadorService.findById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<JugadorDTO> create(@Valid @RequestBody JugadorCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(jugadorService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<JugadorDTO> update(@PathVariable Long id,
+                                              @RequestBody JugadorUpdateRequest request) {
+        return ResponseEntity.ok(jugadorService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        jugadorService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

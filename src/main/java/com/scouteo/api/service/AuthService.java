@@ -1,0 +1,88 @@
+package com.scouteo.api.service;
+
+import com.scouteo.api.dto.LoginRequest;
+import com.scouteo.api.dto.LoginResponse;
+import com.scouteo.api.dto.UsuarioDTO;
+import com.scouteo.api.entity.Usuario;
+import com.scouteo.api.entity.enums.RolUsuario;
+import com.scouteo.api.repository.EquipoEntrenadorRepository;
+import com.scouteo.api.repository.UsuarioRepository;
+import com.scouteo.api.security.JwtUtil;
+import com.scouteo.api.security.SecurityUtils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final EquipoEntrenadorRepository equipoEntrenadorRepository;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
+    private final SecurityUtils securityUtils;
+
+    @Transactional
+    public LoginResponse login(LoginRequest request) {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email(), request.password())
+        );
+
+        Usuario usuario = usuarioRepository.findByEmailAndActivoTrue(request.email())
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+
+        usuario.setUltimoAcceso(LocalDateTime.now());
+        usuarioRepository.save(usuario);
+
+        Long equipoId = null;
+        if (usuario.getRol() == RolUsuario.entrenador) {
+            List<Long> equipoIds = equipoEntrenadorRepository.findEquipoIdsByUsuarioId(usuario.getId());
+            if (!equipoIds.isEmpty()) {
+                equipoId = equipoIds.get(0);
+            }
+        }
+
+        String token = jwtUtil.generateToken(
+                usuario.getEmail(),
+                usuario.getClub().getId(),
+                usuario.getId(),
+                usuario.getRol().name()
+        );
+
+        return new LoginResponse(
+                token,
+                usuario.getRol().name(),
+                usuario.getNombre(),
+                usuario.getApellidos(),
+                usuario.getClub().getId(),
+                equipoId
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioDTO me() {
+        Usuario usuario = securityUtils.getCurrentUser();
+        return toDTO(usuario);
+    }
+
+    private UsuarioDTO toDTO(Usuario u) {
+        return new UsuarioDTO(
+                u.getId(),
+                u.getClub().getId(),
+                u.getEmail(),
+                u.getRol(),
+                u.getNombre(),
+                u.getApellidos(),
+                u.getTelefono(),
+                u.getFotoUrl(),
+                u.getActivo(),
+                u.getCreatedAt()
+        );
+    }
+}

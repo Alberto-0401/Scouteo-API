@@ -1,0 +1,119 @@
+package com.scouteo.api.service;
+
+import com.scouteo.api.dto.UsuarioCreateRequest;
+import com.scouteo.api.dto.UsuarioDTO;
+import com.scouteo.api.dto.UsuarioUpdateRequest;
+import com.scouteo.api.entity.Club;
+import com.scouteo.api.entity.Usuario;
+import com.scouteo.api.repository.ClubRepository;
+import com.scouteo.api.repository.UsuarioRepository;
+import com.scouteo.api.security.SecurityUtils;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final ClubRepository clubRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final SecurityUtils securityUtils;
+
+    @Transactional(readOnly = true)
+    public List<UsuarioDTO> findAll() {
+        Long clubId = securityUtils.getCurrentClubId();
+        return usuarioRepository.findByClubIdAndActivoTrue(clubId)
+                .stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioDTO findById(Long id) {
+        Long clubId = securityUtils.getCurrentClubId();
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + id));
+        if (!usuario.getClub().getId().equals(clubId)) {
+            throw new EntityNotFoundException("Usuario no encontrado: " + id);
+        }
+        return toDTO(usuario);
+    }
+
+    @Transactional
+    public UsuarioDTO create(UsuarioCreateRequest request) {
+        if (usuarioRepository.existsByEmail(request.email())) {
+            throw new IllegalArgumentException("El email ya está en uso: " + request.email());
+        }
+
+        Long clubId = securityUtils.getCurrentClubId();
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new EntityNotFoundException("Club no encontrado: " + clubId));
+
+        Usuario current = securityUtils.getCurrentUser();
+
+        Usuario usuario = new Usuario();
+        usuario.setClub(club);
+        usuario.setCreadoPor(current);
+        usuario.setEmail(request.email());
+        usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+        usuario.setRol(request.rol());
+        usuario.setNombre(request.nombre());
+        usuario.setApellidos(request.apellidos());
+        usuario.setTelefono(request.telefono());
+        usuario.setFotoUrl(request.fotoUrl());
+        usuario.setActivo(true);
+
+        return toDTO(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioDTO update(Long id, UsuarioUpdateRequest request) {
+        Long clubId = securityUtils.getCurrentClubId();
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + id));
+        if (!usuario.getClub().getId().equals(clubId)) {
+            throw new EntityNotFoundException("Usuario no encontrado: " + id);
+        }
+
+        if (request.nombre() != null) usuario.setNombre(request.nombre());
+        if (request.apellidos() != null) usuario.setApellidos(request.apellidos());
+        if (request.telefono() != null) usuario.setTelefono(request.telefono());
+        if (request.fotoUrl() != null) usuario.setFotoUrl(request.fotoUrl());
+        if (request.password() != null && !request.password().isBlank()) {
+            usuario.setPasswordHash(passwordEncoder.encode(request.password()));
+        }
+
+        return toDTO(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Long clubId = securityUtils.getCurrentClubId();
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + id));
+        if (!usuario.getClub().getId().equals(clubId)) {
+            throw new EntityNotFoundException("Usuario no encontrado: " + id);
+        }
+        usuario.setActivo(false);
+        usuarioRepository.save(usuario);
+    }
+
+    private UsuarioDTO toDTO(Usuario u) {
+        return new UsuarioDTO(
+                u.getId(),
+                u.getClub().getId(),
+                u.getEmail(),
+                u.getRol(),
+                u.getNombre(),
+                u.getApellidos(),
+                u.getTelefono(),
+                u.getFotoUrl(),
+                u.getActivo(),
+                u.getCreatedAt()
+        );
+    }
+}
