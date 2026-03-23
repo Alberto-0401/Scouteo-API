@@ -2,7 +2,9 @@ package com.scouteo.api.controller;
 
 import com.scouteo.api.dto.JugadorCreateRequest;
 import com.scouteo.api.dto.JugadorDTO;
+import com.scouteo.api.dto.JugadorEstadisticasDTO;
 import com.scouteo.api.dto.JugadorUpdateRequest;
+import com.scouteo.api.repository.JugadorRepository;
 import com.scouteo.api.service.JugadorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import java.util.List;
 public class JugadorController {
 
     private final JugadorService jugadorService;
+    private final JugadorRepository jugadorRepository;
 
     @GetMapping
     public ResponseEntity<List<JugadorDTO>> findAll() {
@@ -44,5 +47,12 @@ public class JugadorController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         jugadorService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/estadisticas")
+    public ResponseEntity<JugadorEstadisticasDTO> getEstadisticas(@PathVariable Long id) {
+        return jugadorRepository.findEstadisticasByJugadorId(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
     }
 }

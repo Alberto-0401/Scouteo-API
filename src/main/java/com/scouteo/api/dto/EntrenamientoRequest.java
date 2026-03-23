@@ -9,6 +9,7 @@ public record EntrenamientoRequest(
         @NotNull LocalDateTime fechaHora,
         Short duracionMin,
         String tipo,
-        String descripcion,
-        String lugar
+        String intensidad,
+        String objetivos,
+        String observaciones
 ) {}

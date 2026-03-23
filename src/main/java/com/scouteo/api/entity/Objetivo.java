@@ -22,10 +22,6 @@ public class Objetivo {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "club_id", nullable = false)
-    private Club club;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipo_id")
     private Equipo equipo;
 
@@ -33,26 +29,41 @@ public class Objetivo {
     @JoinColumn(name = "jugador_id")
     private Jugador jugador;
 
-    @Column(nullable = false, length = 200)
-    private String titulo;
-
-    @Column(columnDefinition = "TEXT")
+    @Column(nullable = false, length = 500)
     private String descripcion;
 
     @Column(name = "fecha_inicio", nullable = false)
     private LocalDate fechaInicio;
 
-    @Column(name = "fecha_fin", nullable = false)
-    private LocalDate fechaFin;
+    @Column(name = "fecha_limite")
+    private LocalDate fechaLimite;
+
+    @Column(length = 50)
+    private String prioridad;
 
     @Column(length = 50)
     private String estado;
 
+    @Column(name = "progreso_pct")
+    private Integer progresoPct;
+
+    @Column(columnDefinition = "TEXT")
+    private String observaciones;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

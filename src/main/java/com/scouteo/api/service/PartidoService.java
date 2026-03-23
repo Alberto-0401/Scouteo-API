@@ -8,6 +8,7 @@ import com.scouteo.api.entity.Usuario;
 import com.scouteo.api.entity.enums.RolUsuario;
 import com.scouteo.api.repository.EquipoEntrenadorRepository;
 import com.scouteo.api.repository.EquipoRepository;
+import com.scouteo.api.repository.JugadorRepository;
 import com.scouteo.api.repository.PartidoRepository;
 import com.scouteo.api.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -24,6 +25,7 @@ public class PartidoService {
     private final PartidoRepository partidoRepository;
     private final EquipoRepository equipoRepository;
     private final EquipoEntrenadorRepository equipoEntrenadorRepository;
+    private final JugadorRepository jugadorRepository;
     private final SecurityUtils securityUtils;
 
     @Transactional(readOnly = true)
@@ -47,6 +49,11 @@ public class PartidoService {
             }
             return partidoRepository.findByClubIdOrderByFechaHoraDesc(clubId)
                     .stream().map(this::toDTO).toList();
+        } else if (current.getRol() == RolUsuario.jugador) {
+            return jugadorRepository.findByUsuarioId(current.getId())
+                    .map(j -> partidoRepository.findByEquipoIdOrderByFechaHoraDesc(j.getEquipo().getId())
+                            .stream().map(this::toDTO).toList())
+                    .orElse(List.of());
         } else {
             List<Long> equipoIds = equipoEntrenadorRepository.findEquipoIdsByUsuarioId(current.getId());
             if (equipoIds.isEmpty()) return List.of();

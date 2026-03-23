@@ -7,6 +7,6 @@ public record AsistenciaDTO(
         String jugadorNombre,
         String jugadorApellidos,
         Short dorsal,
-        Boolean asistio,
-        String motivoAusencia
+        String estado,
+        String motivo
 ) {}

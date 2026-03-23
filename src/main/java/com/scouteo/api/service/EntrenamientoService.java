@@ -69,8 +69,9 @@ public class EntrenamientoService {
         entrenamiento.setFechaHora(request.fechaHora());
         entrenamiento.setDuracionMin(request.duracionMin());
         entrenamiento.setTipo(request.tipo());
-        entrenamiento.setDescripcion(request.descripcion());
-        entrenamiento.setLugar(request.lugar());
+        entrenamiento.setIntensidad(request.intensidad());
+        entrenamiento.setObjetivos(request.objetivos());
+        entrenamiento.setObservaciones(request.observaciones());
 
         return toDTO(entrenamientoRepository.save(entrenamiento));
     }
@@ -87,8 +88,9 @@ public class EntrenamientoService {
         if (request.fechaHora() != null) entrenamiento.setFechaHora(request.fechaHora());
         if (request.duracionMin() != null) entrenamiento.setDuracionMin(request.duracionMin());
         if (request.tipo() != null) entrenamiento.setTipo(request.tipo());
-        if (request.descripcion() != null) entrenamiento.setDescripcion(request.descripcion());
-        if (request.lugar() != null) entrenamiento.setLugar(request.lugar());
+        if (request.intensidad() != null) entrenamiento.setIntensidad(request.intensidad());
+        if (request.objetivos() != null) entrenamiento.setObjetivos(request.objetivos());
+        if (request.observaciones() != null) entrenamiento.setObservaciones(request.observaciones());
 
         return toDTO(entrenamientoRepository.save(entrenamiento));
     }
@@ -112,8 +114,9 @@ public class EntrenamientoService {
                 e.getFechaHora(),
                 e.getDuracionMin(),
                 e.getTipo(),
-                e.getDescripcion(),
-                e.getLugar(),
+                e.getIntensidad(),
+                e.getObjetivos(),
+                e.getObservaciones(),
                 e.getCreatedAt()
         );
     }

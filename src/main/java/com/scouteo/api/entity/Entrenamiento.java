@@ -33,11 +33,14 @@ public class Entrenamiento {
     @Column(length = 80)
     private String tipo;
 
-    @Column(columnDefinition = "TEXT")
-    private String descripcion;
+    @Column(length = 20)
+    private String intensidad;
 
-    @Column(length = 200)
-    private String lugar;
+    @Column(columnDefinition = "TEXT")
+    private String objetivos;
+
+    @Column(columnDefinition = "TEXT")
+    private String observaciones;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

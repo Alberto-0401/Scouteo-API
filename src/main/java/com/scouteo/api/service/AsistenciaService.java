@@ -51,8 +51,8 @@ public class AsistenciaService {
         AsistenciaEntrenamiento asistencia = new AsistenciaEntrenamiento();
         asistencia.setEntrenamiento(entrenamiento);
         asistencia.setJugador(jugador);
-        asistencia.setAsistio(request.asistio());
-        asistencia.setMotivoAusencia(request.motivoAusencia());
+        asistencia.setEstado(request.estado());
+        asistencia.setMotivo(request.motivo());
 
         return toDTO(asistenciaRepository.save(asistencia));
     }
@@ -66,8 +66,8 @@ public class AsistenciaService {
             throw new EntityNotFoundException("Asistencia no encontrada: " + id);
         }
 
-        asistencia.setAsistio(request.asistio());
-        if (request.motivoAusencia() != null) asistencia.setMotivoAusencia(request.motivoAusencia());
+        asistencia.setEstado(request.estado());
+        if (request.motivo() != null) asistencia.setMotivo(request.motivo());
 
         return toDTO(asistenciaRepository.save(asistencia));
     }
@@ -80,8 +80,8 @@ public class AsistenciaService {
                 a.getJugador().getNombre(),
                 a.getJugador().getApellidos(),
                 a.getJugador().getDorsal(),
-                a.getAsistio(),
-                a.getMotivoAusencia()
+                a.getEstado(),
+                a.getMotivo()
         );
     }
 }

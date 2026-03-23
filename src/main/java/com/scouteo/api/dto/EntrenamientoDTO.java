@@ -9,7 +9,8 @@ public record EntrenamientoDTO(
         LocalDateTime fechaHora,
         Short duracionMin,
         String tipo,
-        String descripcion,
-        String lugar,
+        String intensidad,
+        String objetivos,
+        String observaciones,
         LocalDateTime createdAt
 ) {}

@@ -6,5 +6,7 @@ public record LoginResponse(
         String nombre,
         String apellidos,
         Long clubId,
-        Long equipoId
+        Long equipoId,
+        Long usuarioId,
+        Long jugadorId
 ) {}

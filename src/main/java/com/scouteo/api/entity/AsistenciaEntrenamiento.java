@@ -26,9 +26,9 @@ public class AsistenciaEntrenamiento {
     @JoinColumn(name = "jugador_id", nullable = false)
     private Jugador jugador;
 
-    @Column(nullable = false)
-    private Boolean asistio = false;
+    @Column(length = 30, nullable = false)
+    private String estado = "asistio";
 
-    @Column(name = "motivo_ausencia", length = 255)
-    private String motivoAusencia;
+    @Column(length = 255)
+    private String motivo;
 }

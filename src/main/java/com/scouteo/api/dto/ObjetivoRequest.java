@@ -8,9 +8,11 @@ import java.time.LocalDate;
 public record ObjetivoRequest(
         Long equipoId,
         Long jugadorId,
-        @NotBlank String titulo,
-        String descripcion,
+        @NotBlank String descripcion,
         @NotNull LocalDate fechaInicio,
-        @NotNull LocalDate fechaFin,
-        String estado
+        LocalDate fechaLimite,
+        String prioridad,
+        String estado,
+        Integer progresoPct,
+        String observaciones
 ) {}

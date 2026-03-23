@@ -6,6 +6,7 @@ import com.scouteo.api.dto.UsuarioDTO;
 import com.scouteo.api.entity.Usuario;
 import com.scouteo.api.entity.enums.RolUsuario;
 import com.scouteo.api.repository.EquipoEntrenadorRepository;
+import com.scouteo.api.repository.JugadorRepository;
 import com.scouteo.api.repository.UsuarioRepository;
 import com.scouteo.api.security.JwtUtil;
 import com.scouteo.api.security.SecurityUtils;
@@ -24,6 +25,7 @@ public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
     private final EquipoEntrenadorRepository equipoEntrenadorRepository;
+    private final JugadorRepository jugadorRepository;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
     private final SecurityUtils securityUtils;
@@ -48,6 +50,13 @@ public class AuthService {
             }
         }
 
+        Long jugadorId = null;
+        if (usuario.getRol() == RolUsuario.jugador) {
+            jugadorId = jugadorRepository.findByUsuarioId(usuario.getId())
+                    .map(j -> j.getId())
+                    .orElse(null);
+        }
+
         String token = jwtUtil.generateToken(
                 usuario.getEmail(),
                 usuario.getClub().getId(),
@@ -61,7 +70,9 @@ public class AuthService {
                 usuario.getNombre(),
                 usuario.getApellidos(),
                 usuario.getClub().getId(),
-                equipoId
+                equipoId,
+                usuario.getId(),
+                jugadorId
         );
     }
 

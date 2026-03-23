@@ -2,11 +2,9 @@ package com.scouteo.api.service;
 
 import com.scouteo.api.dto.ObjetivoDTO;
 import com.scouteo.api.dto.ObjetivoRequest;
-import com.scouteo.api.entity.Club;
 import com.scouteo.api.entity.Equipo;
 import com.scouteo.api.entity.Jugador;
 import com.scouteo.api.entity.Objetivo;
-import com.scouteo.api.repository.ClubRepository;
 import com.scouteo.api.repository.EquipoRepository;
 import com.scouteo.api.repository.JugadorRepository;
 import com.scouteo.api.repository.ObjetivoRepository;
@@ -23,7 +21,6 @@ import java.util.List;
 public class ObjetivoService {
 
     private final ObjetivoRepository objetivoRepository;
-    private final ClubRepository clubRepository;
     private final EquipoRepository equipoRepository;
     private final JugadorRepository jugadorRepository;
     private final SecurityUtils securityUtils;
@@ -31,23 +28,28 @@ public class ObjetivoService {
     @Transactional(readOnly = true)
     public List<ObjetivoDTO> findAll() {
         Long clubId = securityUtils.getCurrentClubId();
-        return objetivoRepository.findByClubIdOrderByFechaFinAsc(clubId)
-                .stream().map(this::toDTO).toList();
+        List<Objetivo> porEquipo  = objetivoRepository.findByEquipoClubId(clubId);
+        List<Objetivo> porJugador = objetivoRepository.findByJugadorEquipoClubId(clubId);
+        return java.util.stream.Stream.concat(porEquipo.stream(), porJugador.stream())
+                .sorted(java.util.Comparator.comparing(
+                    Objetivo::getFechaLimite,
+                    java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+                .map(this::toDTO)
+                .toList();
     }
 
     @Transactional
     public ObjetivoDTO create(ObjetivoRequest request) {
         Long clubId = securityUtils.getCurrentClubId();
-        Club club = clubRepository.findById(clubId)
-                .orElseThrow(() -> new EntityNotFoundException("Club no encontrado: " + clubId));
 
         Objetivo objetivo = new Objetivo();
-        objetivo.setClub(club);
-        objetivo.setTitulo(request.titulo());
         objetivo.setDescripcion(request.descripcion());
         objetivo.setFechaInicio(request.fechaInicio());
-        objetivo.setFechaFin(request.fechaFin());
+        objetivo.setFechaLimite(request.fechaLimite());
+        objetivo.setPrioridad(request.prioridad() != null ? request.prioridad() : "media");
         objetivo.setEstado(request.estado() != null ? request.estado() : "pendiente");
+        objetivo.setProgresoPct(request.progresoPct() != null ? request.progresoPct() : 0);
+        objetivo.setObservaciones(request.observaciones());
 
         if (request.equipoId() != null) {
             Equipo equipo = equipoRepository.findByIdAndClubId(request.equipoId(), clubId)
@@ -68,15 +70,21 @@ public class ObjetivoService {
         Long clubId = securityUtils.getCurrentClubId();
         Objetivo objetivo = objetivoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Objetivo no encontrado: " + id));
-        if (!objetivo.getClub().getId().equals(clubId)) {
+
+        // Verificar pertenencia al club
+        boolean perteneceAlClub = (objetivo.getEquipo() != null && objetivo.getEquipo().getClub().getId().equals(clubId))
+                || (objetivo.getJugador() != null && objetivo.getJugador().getEquipo().getClub().getId().equals(clubId));
+        if (!perteneceAlClub) {
             throw new EntityNotFoundException("Objetivo no encontrado: " + id);
         }
 
-        if (request.titulo() != null) objetivo.setTitulo(request.titulo());
         if (request.descripcion() != null) objetivo.setDescripcion(request.descripcion());
         if (request.fechaInicio() != null) objetivo.setFechaInicio(request.fechaInicio());
-        if (request.fechaFin() != null) objetivo.setFechaFin(request.fechaFin());
+        if (request.fechaLimite() != null) objetivo.setFechaLimite(request.fechaLimite());
+        if (request.prioridad() != null) objetivo.setPrioridad(request.prioridad());
         if (request.estado() != null) objetivo.setEstado(request.estado());
+        if (request.progresoPct() != null) objetivo.setProgresoPct(request.progresoPct());
+        if (request.observaciones() != null) objetivo.setObservaciones(request.observaciones());
 
         return toDTO(objetivoRepository.save(objetivo));
     }
@@ -86,7 +94,10 @@ public class ObjetivoService {
         Long clubId = securityUtils.getCurrentClubId();
         Objetivo objetivo = objetivoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Objetivo no encontrado: " + id));
-        if (!objetivo.getClub().getId().equals(clubId)) {
+
+        boolean perteneceAlClub = (objetivo.getEquipo() != null && objetivo.getEquipo().getClub().getId().equals(clubId))
+                || (objetivo.getJugador() != null && objetivo.getJugador().getEquipo().getClub().getId().equals(clubId));
+        if (!perteneceAlClub) {
             throw new EntityNotFoundException("Objetivo no encontrado: " + id);
         }
         objetivoRepository.delete(objetivo);
@@ -95,16 +106,17 @@ public class ObjetivoService {
     private ObjetivoDTO toDTO(Objetivo o) {
         return new ObjetivoDTO(
                 o.getId(),
-                o.getClub().getId(),
                 o.getEquipo() != null ? o.getEquipo().getId() : null,
                 o.getEquipo() != null ? o.getEquipo().getNombre() : null,
                 o.getJugador() != null ? o.getJugador().getId() : null,
                 o.getJugador() != null ? o.getJugador().getNombre() + " " + (o.getJugador().getApellidos() != null ? o.getJugador().getApellidos() : "") : null,
-                o.getTitulo(),
                 o.getDescripcion(),
                 o.getFechaInicio(),
-                o.getFechaFin(),
+                o.getFechaLimite(),
+                o.getPrioridad(),
                 o.getEstado(),
+                o.getProgresoPct(),
+                o.getObservaciones(),
                 o.getCreatedAt()
         );
     }
