@@ -7,10 +7,12 @@ public record HistorialMedicoDTO(
         Long id,
         Long jugadorId,
         String jugadorNombre,
-        LocalDate fechaInicio,
-        LocalDate fechaFin,
-        String tipo,
-        String descripcion,
-        Boolean bajaDeportiva,
+        String tipoLesion,
+        String zonaAfectada,
+        LocalDate fechaLesion,
+        LocalDate fechaRecuperacionEst,
+        LocalDate fechaAlta,
+        Short diasFuera,
+        String observaciones,
         LocalDateTime createdAt
 ) {}

@@ -2,6 +2,7 @@ package com.scouteo.api.controller;
 
 import com.scouteo.api.dto.EquipoDTO;
 import com.scouteo.api.dto.EquipoRequest;
+import com.scouteo.api.dto.UsuarioDTO;
 import com.scouteo.api.service.EquipoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,23 @@ public class EquipoController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         equipoService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/entrenadores")
+    public ResponseEntity<List<UsuarioDTO>> getEntrenadores(@PathVariable Long id) {
+        return ResponseEntity.ok(equipoService.getEntrenadores(id));
+    }
+
+    @PostMapping("/{id}/entrenadores/{usuarioId}")
+    public ResponseEntity<Void> asignarEntrenador(@PathVariable Long id, @PathVariable Long usuarioId) {
+        equipoService.asignarEntrenador(id, usuarioId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/entrenadores/{usuarioId}")
+    public ResponseEntity<Void> quitarEntrenador(@PathVariable Long id, @PathVariable Long usuarioId) {
+        equipoService.quitarEntrenador(id, usuarioId);
         return ResponseEntity.noContent().build();
     }
 }

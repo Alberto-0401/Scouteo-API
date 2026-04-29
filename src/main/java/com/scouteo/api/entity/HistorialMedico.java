@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,20 +27,27 @@ public class HistorialMedico {
     @JoinColumn(name = "jugador_id", nullable = false)
     private Jugador jugador;
 
-    @Column(name = "fecha_inicio", nullable = false)
-    private LocalDate fechaInicio;
+    @Column(name = "tipo_lesion", length = 150, nullable = false)
+    private String tipoLesion;
 
-    @Column(name = "fecha_fin")
-    private LocalDate fechaFin;
+    @Column(name = "zona_afectada", length = 100)
+    private String zonaAfectada;
 
-    @Column(length = 100)
-    private String tipo;
+    @Column(name = "fecha_lesion", nullable = false)
+    private LocalDate fechaLesion;
+
+    @Column(name = "fecha_recuperacion_est")
+    private LocalDate fechaRecuperacionEst;
+
+    @Column(name = "fecha_alta")
+    private LocalDate fechaAlta;
+
+    @Generated(event = {EventType.INSERT, EventType.UPDATE})
+    @Column(name = "dias_fuera", insertable = false, updatable = false)
+    private Short diasFuera;
 
     @Column(columnDefinition = "TEXT")
-    private String descripcion;
-
-    @Column(name = "baja_deportiva", nullable = false)
-    private Boolean bajaDeportiva = false;
+    private String observaciones;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

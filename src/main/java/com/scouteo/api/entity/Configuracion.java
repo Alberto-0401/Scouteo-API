@@ -38,8 +38,7 @@ public class Configuracion {
     @Column(length = 30)
     private String telefono;
 
-    @Lob
-    @Column(columnDefinition = "LONGBLOB")
+    @Column(columnDefinition = "BYTEA")
     private byte[] escudo;
 
     @Column(name = "temporada_actual", length = 20)

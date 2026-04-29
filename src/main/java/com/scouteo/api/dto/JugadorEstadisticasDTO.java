@@ -1,11 +1,13 @@
 package com.scouteo.api.dto;
 
+import com.scouteo.api.entity.enums.PosicionJugador;
+
 public record JugadorEstadisticasDTO(
     Long jugadorId,
     String nombre,
     String apellidos,
-    String posicion,
-    Integer dorsal,
+    PosicionJugador posicion,
+    Short dorsal,
     Long partidosJugados,
     Long minutosTotales,
     Long goles,

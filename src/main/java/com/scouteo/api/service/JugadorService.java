@@ -31,8 +31,12 @@ public class JugadorService {
     private final SecurityUtils securityUtils;
 
     @Transactional(readOnly = true)
-    public List<JugadorDTO> findAll() {
+    public List<JugadorDTO> findAll(Long equipoId) {
         Usuario current = securityUtils.getCurrentUser();
+        if (equipoId != null) {
+            return jugadorRepository.findByEquipoId(equipoId)
+                    .stream().map(this::toDTO).toList();
+        }
         if (current.getRol() == RolUsuario.directiva) {
             return jugadorRepository.findActivosByClubId(current.getClub().getId())
                     .stream().map(this::toDTO).toList();

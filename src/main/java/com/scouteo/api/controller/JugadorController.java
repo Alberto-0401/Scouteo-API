@@ -23,8 +23,9 @@ public class JugadorController {
     private final JugadorRepository jugadorRepository;
 
     @GetMapping
-    public ResponseEntity<List<JugadorDTO>> findAll() {
-        return ResponseEntity.ok(jugadorService.findAll());
+    public ResponseEntity<List<JugadorDTO>> findAll(
+            @RequestParam(required = false) Long equipoId) {
+        return ResponseEntity.ok(jugadorService.findAll(equipoId));
     }
 
     @GetMapping("/{id}")

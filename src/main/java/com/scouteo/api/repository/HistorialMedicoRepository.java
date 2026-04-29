@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface HistorialMedicoRepository extends JpaRepository<HistorialMedico, Long> {
 
-    List<HistorialMedico> findByJugadorIdOrderByFechaInicioDesc(Long jugadorId);
+    List<HistorialMedico> findByJugadorIdOrderByFechaLesionDesc(Long jugadorId);
 }

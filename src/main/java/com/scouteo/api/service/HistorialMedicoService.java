@@ -27,7 +27,7 @@ public class HistorialMedicoService {
         Long clubId = securityUtils.getCurrentClubId();
         jugadorRepository.findByIdAndEquipoClubId(jugadorId, clubId)
                 .orElseThrow(() -> new EntityNotFoundException("Jugador no encontrado: " + jugadorId));
-        return historialRepository.findByJugadorIdOrderByFechaInicioDesc(jugadorId)
+        return historialRepository.findByJugadorIdOrderByFechaLesionDesc(jugadorId)
                 .stream().map(this::toDTO).toList();
     }
 
@@ -39,11 +39,12 @@ public class HistorialMedicoService {
 
         HistorialMedico historial = new HistorialMedico();
         historial.setJugador(jugador);
-        historial.setFechaInicio(request.fechaInicio());
-        historial.setFechaFin(request.fechaFin());
-        historial.setTipo(request.tipo());
-        historial.setDescripcion(request.descripcion());
-        historial.setBajaDeportiva(request.bajaDeportiva() != null ? request.bajaDeportiva() : false);
+        historial.setTipoLesion(request.tipoLesion());
+        historial.setZonaAfectada(request.zonaAfectada());
+        historial.setFechaLesion(request.fechaLesion());
+        historial.setFechaRecuperacionEst(request.fechaRecuperacionEst());
+        historial.setFechaAlta(request.fechaAlta());
+        historial.setObservaciones(request.observaciones());
 
         return toDTO(historialRepository.save(historial));
     }
@@ -57,11 +58,12 @@ public class HistorialMedicoService {
             throw new EntityNotFoundException("Historial no encontrado: " + id);
         }
 
-        if (request.fechaInicio() != null) historial.setFechaInicio(request.fechaInicio());
-        if (request.fechaFin() != null) historial.setFechaFin(request.fechaFin());
-        if (request.tipo() != null) historial.setTipo(request.tipo());
-        if (request.descripcion() != null) historial.setDescripcion(request.descripcion());
-        if (request.bajaDeportiva() != null) historial.setBajaDeportiva(request.bajaDeportiva());
+        if (request.tipoLesion() != null) historial.setTipoLesion(request.tipoLesion());
+        if (request.zonaAfectada() != null) historial.setZonaAfectada(request.zonaAfectada());
+        if (request.fechaLesion() != null) historial.setFechaLesion(request.fechaLesion());
+        if (request.fechaRecuperacionEst() != null) historial.setFechaRecuperacionEst(request.fechaRecuperacionEst());
+        if (request.fechaAlta() != null) historial.setFechaAlta(request.fechaAlta());
+        if (request.observaciones() != null) historial.setObservaciones(request.observaciones());
 
         return toDTO(historialRepository.save(historial));
     }
@@ -82,11 +84,13 @@ public class HistorialMedicoService {
                 h.getId(),
                 h.getJugador().getId(),
                 h.getJugador().getNombre() + " " + (h.getJugador().getApellidos() != null ? h.getJugador().getApellidos() : ""),
-                h.getFechaInicio(),
-                h.getFechaFin(),
-                h.getTipo(),
-                h.getDescripcion(),
-                h.getBajaDeportiva(),
+                h.getTipoLesion(),
+                h.getZonaAfectada(),
+                h.getFechaLesion(),
+                h.getFechaRecuperacionEst(),
+                h.getFechaAlta(),
+                h.getDiasFuera(),
+                h.getObservaciones(),
                 h.getCreatedAt()
         );
     }

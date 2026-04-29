@@ -23,8 +23,17 @@ public class PermisoUsuario {
     private Usuario usuario;
 
     @Column(nullable = false, length = 100)
-    private String permiso;
+    private String modulo;
 
-    @Column(nullable = false)
-    private Boolean activo = true;
+    @Column(name = "puede_ver")
+    private Short puedeVer = 0;
+
+    @Column(name = "puede_crear")
+    private Short puedeCrear = 0;
+
+    @Column(name = "puede_editar")
+    private Short puedeEditar = 0;
+
+    @Column(name = "puede_eliminar")
+    private Short puedeEliminar = 0;
 }

@@ -1,6 +1,7 @@
 package com.scouteo.api.dto;
 
 import com.scouteo.api.entity.enums.MotivoBaja;
+import com.scouteo.api.entity.enums.PosicionJugador;
 import com.scouteo.api.entity.enums.TipoConvocatoria;
 
 public record ConvocatoriaDTO(
@@ -9,7 +10,8 @@ public record ConvocatoriaDTO(
         Long jugadorId,
         String jugadorNombre,
         String jugadorApellidos,
-        Short dorsal,
+        Short jugadorDorsal,
+        PosicionJugador jugadorPosicion,
         TipoConvocatoria tipo,
         MotivoBaja motivoBaja
 ) {}

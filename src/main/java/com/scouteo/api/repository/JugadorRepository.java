@@ -33,14 +33,15 @@ public interface JugadorRepository extends JpaRepository<Jugador, Long> {
 
     @Query("""
         SELECT new com.scouteo.api.dto.JugadorEstadisticasDTO(
-            j.id, j.nombre, j.apellidos, CAST(j.posicion AS string), CAST(j.dorsal AS integer),
-            COUNT(a.id), COALESCE(SUM(CAST(a.minutoSalida AS long) - CAST(a.minutoEntrada AS long)), 0L),
-            COALESCE(SUM(CAST(a.goles AS long)), 0L),
-            COALESCE(SUM(CAST(a.asistencias AS long)), 0L),
-            COALESCE(SUM(CAST(a.tarjetasAmarillas AS long)), 0L),
-            COALESCE(SUM(CAST(a.tarjetasRojas AS long)), 0L),
-            COALESCE(SUM(CAST(a.paradas AS long)), 0L),
-            COALESCE(SUM(CAST(a.golesEncajados AS long)), 0L),
+            j.id, j.nombre, j.apellidos, j.posicion, j.dorsal,
+            COUNT(a.id),
+            COALESCE(SUM(a.minutoSalida - a.minutoEntrada), 0L),
+            COALESCE(SUM(a.goles), 0L),
+            COALESCE(SUM(a.asistencias), 0L),
+            COALESCE(SUM(a.tarjetasAmarillas), 0L),
+            COALESCE(SUM(a.tarjetasRojas), 0L),
+            COALESCE(SUM(a.paradas), 0L),
+            COALESCE(SUM(a.golesEncajados), 0L),
             COALESCE(SUM(CASE WHEN a.porteriaCero = true THEN 1L ELSE 0L END), 0L),
             AVG(a.valoracion)
         )

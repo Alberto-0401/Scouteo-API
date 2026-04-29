@@ -2,10 +2,15 @@ package com.scouteo.api.service;
 
 import com.scouteo.api.dto.EquipoDTO;
 import com.scouteo.api.dto.EquipoRequest;
+import com.scouteo.api.dto.UsuarioDTO;
 import com.scouteo.api.entity.Club;
 import com.scouteo.api.entity.Equipo;
+import com.scouteo.api.entity.EquipoEntrenador;
+import com.scouteo.api.entity.Usuario;
 import com.scouteo.api.repository.ClubRepository;
+import com.scouteo.api.repository.EquipoEntrenadorRepository;
 import com.scouteo.api.repository.EquipoRepository;
+import com.scouteo.api.repository.UsuarioRepository;
 import com.scouteo.api.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +25,8 @@ public class EquipoService {
 
     private final EquipoRepository equipoRepository;
     private final ClubRepository clubRepository;
+    private final EquipoEntrenadorRepository equipoEntrenadorRepository;
+    private final UsuarioRepository usuarioRepository;
     private final SecurityUtils securityUtils;
 
     @Transactional(readOnly = true)
@@ -77,6 +84,46 @@ public class EquipoService {
                 .orElseThrow(() -> new EntityNotFoundException("Equipo no encontrado: " + id));
         equipo.setActivo(false);
         equipoRepository.save(equipo);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioDTO> getEntrenadores(Long equipoId) {
+        return equipoEntrenadorRepository.findByEquipoIdAndActivoTrue(equipoId)
+                .stream()
+                .map(ee -> toUsuarioDTO(ee.getUsuario()))
+                .toList();
+    }
+
+    @Transactional
+    public void asignarEntrenador(Long equipoId, Long usuarioId) {
+        if (equipoEntrenadorRepository.findByEquipoIdAndUsuarioIdAndActivoTrue(equipoId, usuarioId).isPresent()) {
+            return;
+        }
+        Equipo equipo = equipoRepository.findById(equipoId)
+                .orElseThrow(() -> new EntityNotFoundException("Equipo no encontrado: " + equipoId));
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + usuarioId));
+        EquipoEntrenador ee = new EquipoEntrenador();
+        ee.setEquipo(equipo);
+        ee.setUsuario(usuario);
+        ee.setRolStaff("entrenador");
+        ee.setActivo(true);
+        equipoEntrenadorRepository.save(ee);
+    }
+
+    @Transactional
+    public void quitarEntrenador(Long equipoId, Long usuarioId) {
+        equipoEntrenadorRepository.findByEquipoIdAndUsuarioIdAndActivoTrue(equipoId, usuarioId)
+                .ifPresent(ee -> {
+                    ee.setActivo(false);
+                    equipoEntrenadorRepository.save(ee);
+                });
+    }
+
+    private UsuarioDTO toUsuarioDTO(Usuario u) {
+        return new UsuarioDTO(u.getId(), u.getClub().getId(), u.getEmail(), u.getRol(),
+                u.getNombre(), u.getApellidos(), u.getTelefono(), u.getFotoUrl(),
+                u.getActivo(), u.getCreatedAt());
     }
 
     private EquipoDTO toDTO(Equipo e) {

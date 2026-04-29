@@ -89,6 +89,7 @@ public class ConvocatoriaService {
                 c.getJugador().getNombre(),
                 c.getJugador().getApellidos(),
                 c.getJugador().getDorsal(),
+                c.getJugador().getPosicion(),
                 c.getTipo(),
                 c.getMotivoBaja()
         );
