@@ -59,7 +59,8 @@ public class ConfiguracionService {
                 c.getPresidente(),
                 c.getEmail(),
                 c.getTelefono(),
-                c.getTemporadaActual()
+                c.getTemporadaActual(),
+                c.getEscudo()
         );
     }
 }

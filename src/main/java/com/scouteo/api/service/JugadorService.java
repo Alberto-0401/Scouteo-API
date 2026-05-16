@@ -8,9 +8,15 @@ import com.scouteo.api.entity.Jugador;
 import com.scouteo.api.entity.Usuario;
 import com.scouteo.api.entity.enums.EstadoJugador;
 import com.scouteo.api.entity.enums.RolUsuario;
+import com.scouteo.api.repository.AlineacionRepository;
+import com.scouteo.api.repository.AsistenciaEntrenamientoRepository;
+import com.scouteo.api.repository.ConvocatoriaRepository;
 import com.scouteo.api.repository.EquipoEntrenadorRepository;
 import com.scouteo.api.repository.EquipoRepository;
+import com.scouteo.api.repository.EventoPartidoRepository;
+import com.scouteo.api.repository.HistorialMedicoRepository;
 import com.scouteo.api.repository.JugadorRepository;
+import com.scouteo.api.repository.ObjetivoRepository;
 import com.scouteo.api.repository.UsuarioRepository;
 import com.scouteo.api.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -28,6 +34,12 @@ public class JugadorService {
     private final EquipoRepository equipoRepository;
     private final UsuarioRepository usuarioRepository;
     private final EquipoEntrenadorRepository equipoEntrenadorRepository;
+    private final AsistenciaEntrenamientoRepository asistenciaEntrenamientoRepository;
+    private final AlineacionRepository alineacionRepository;
+    private final ConvocatoriaRepository convocatoriaRepository;
+    private final HistorialMedicoRepository historialMedicoRepository;
+    private final ObjetivoRepository objetivoRepository;
+    private final EventoPartidoRepository eventoPartidoRepository;
     private final SecurityUtils securityUtils;
 
     @Transactional(readOnly = true)
@@ -122,8 +134,16 @@ public class JugadorService {
         Long clubId = securityUtils.getCurrentClubId();
         Jugador jugador = jugadorRepository.findByIdAndEquipoClubId(id, clubId)
                 .orElseThrow(() -> new EntityNotFoundException("Jugador no encontrado: " + id));
-        jugador.setEstado(EstadoJugador.baja);
-        jugadorRepository.save(jugador);
+
+        asistenciaEntrenamientoRepository.deleteByJugadorId(id);
+        alineacionRepository.deleteByJugadorId(id);
+        convocatoriaRepository.deleteByJugadorId(id);
+        historialMedicoRepository.deleteByJugadorId(id);
+        eventoPartidoRepository.clearJugadorReference(id);
+        eventoPartidoRepository.clearJugador2Reference(id);
+        objetivoRepository.clearJugadorReference(id);
+
+        jugadorRepository.delete(jugador);
     }
 
     private JugadorDTO toDTO(Jugador j) {

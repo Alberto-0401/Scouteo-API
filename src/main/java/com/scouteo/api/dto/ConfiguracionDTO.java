@@ -8,5 +8,6 @@ public record ConfiguracionDTO(
         String presidente,
         String email,
         String telefono,
-        String temporadaActual
+        String temporadaActual,
+        byte[] escudo
 ) {}

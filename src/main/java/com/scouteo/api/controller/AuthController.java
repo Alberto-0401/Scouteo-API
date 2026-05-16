@@ -2,6 +2,7 @@ package com.scouteo.api.controller;
 
 import com.scouteo.api.dto.LoginRequest;
 import com.scouteo.api.dto.LoginResponse;
+import com.scouteo.api.dto.RegisterRequest;
 import com.scouteo.api.dto.UsuarioDTO;
 import com.scouteo.api.service.AuthService;
 import jakarta.validation.Valid;
@@ -19,6 +20,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<LoginResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .body(authService.register(request));
     }
 
     @GetMapping("/me")
