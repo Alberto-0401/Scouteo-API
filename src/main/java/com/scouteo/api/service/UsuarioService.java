@@ -38,8 +38,16 @@ public class UsuarioService {
     private final SecurityUtils securityUtils;
 
     @Transactional(readOnly = true)
-    public List<UsuarioDTO> findAll() {
+    public List<UsuarioDTO> findAll(String rol) {
         Long clubId = securityUtils.getCurrentClubId();
+        if (rol != null && !rol.isBlank()) {
+            try {
+                RolUsuario rolEnum = RolUsuario.valueOf(rol.toLowerCase());
+                return usuarioRepository.findByClubIdAndRolAndActivoTrue(clubId, rolEnum)
+                        .stream().map(this::toDTO).toList();
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
         return usuarioRepository.findByClubIdAndActivoTrue(clubId)
                 .stream().map(this::toDTO).toList();
     }

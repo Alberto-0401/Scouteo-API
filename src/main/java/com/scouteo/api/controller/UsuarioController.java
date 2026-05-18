@@ -22,8 +22,9 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
 
     @GetMapping
-    public ResponseEntity<List<UsuarioDTO>> findAll() {
-        return ResponseEntity.ok(usuarioService.findAll());
+    public ResponseEntity<List<UsuarioDTO>> findAll(
+            @RequestParam(required = false) String rol) {
+        return ResponseEntity.ok(usuarioService.findAll(rol));
     }
 
     @GetMapping("/{id}")
