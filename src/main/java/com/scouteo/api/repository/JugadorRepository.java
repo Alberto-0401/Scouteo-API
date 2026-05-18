@@ -4,9 +4,11 @@ import com.scouteo.api.dto.JugadorEstadisticasDTO;
 import com.scouteo.api.entity.Jugador;
 import com.scouteo.api.entity.enums.EstadoJugador;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,11 @@ public interface JugadorRepository extends JpaRepository<Jugador, Long> {
 
     @Query("SELECT j FROM Jugador j WHERE j.equipo.id IN :equipoIds")
     List<Jugador> findByEquipoIdIn(@Param("equipoIds") List<Long> equipoIds);
+
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM Jugador j WHERE j.equipo.id IN :equipoIds")
+    void deleteAllByEquipoIdIn(@Param("equipoIds") List<Long> equipoIds);
 
     @Query("""
         SELECT new com.scouteo.api.dto.JugadorEstadisticasDTO(

@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -44,8 +45,8 @@ public class UsuarioController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('DIRECTIVA')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        usuarioService.delete(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Map<String, Boolean>> delete(@PathVariable Long id) {
+        boolean clubDesactivado = usuarioService.delete(id);
+        return ResponseEntity.ok(Map.of("clubDesactivado", clubDesactivado));
     }
 }

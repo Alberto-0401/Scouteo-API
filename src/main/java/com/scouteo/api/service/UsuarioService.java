@@ -4,8 +4,15 @@ import com.scouteo.api.dto.UsuarioCreateRequest;
 import com.scouteo.api.dto.UsuarioDTO;
 import com.scouteo.api.dto.UsuarioUpdateRequest;
 import com.scouteo.api.entity.Club;
+import com.scouteo.api.entity.Equipo;
 import com.scouteo.api.entity.Usuario;
+import com.scouteo.api.entity.enums.RolUsuario;
 import com.scouteo.api.repository.ClubRepository;
+import com.scouteo.api.repository.ConfiguracionRepository;
+import com.scouteo.api.repository.EntrenamientoRepository;
+import com.scouteo.api.repository.EquipoRepository;
+import com.scouteo.api.repository.JugadorRepository;
+import com.scouteo.api.repository.PartidoRepository;
 import com.scouteo.api.repository.UsuarioRepository;
 import com.scouteo.api.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -22,6 +29,11 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final ClubRepository clubRepository;
+    private final EquipoRepository equipoRepository;
+    private final PartidoRepository partidoRepository;
+    private final EntrenamientoRepository entrenamientoRepository;
+    private final JugadorRepository jugadorRepository;
+    private final ConfiguracionRepository configuracionRepository;
     private final PasswordEncoder passwordEncoder;
     private final SecurityUtils securityUtils;
 
@@ -91,15 +103,46 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public boolean delete(Long id) {
         Long clubId = securityUtils.getCurrentClubId();
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + id));
         if (!usuario.getClub().getId().equals(clubId)) {
             throw new EntityNotFoundException("Usuario no encontrado: " + id);
         }
-        usuario.setActivo(false);
-        usuarioRepository.save(usuario);
+
+        usuarioRepository.deleteById(id);
+
+        if (usuario.getRol() == RolUsuario.directiva) {
+            boolean quedanDirectivos = !usuarioRepository
+                    .findByClubIdAndRolAndActivoTrue(clubId, RolUsuario.directiva).isEmpty();
+            if (!quedanDirectivos) {
+                eliminarClub(clubId);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void eliminarClub(Long clubId) {
+        List<Long> equipoIds = equipoRepository.findByClubId(clubId)
+                .stream().map(Equipo::getId).toList();
+
+        if (!equipoIds.isEmpty()) {
+            // partidos → cascada BD: alineaciones, convocatorias, eventos_partido
+            partidoRepository.deleteAllByEquipoIdIn(equipoIds);
+            // entrenamientos → cascada BD: asistencia_entrenamiento
+            entrenamientoRepository.deleteAllByEquipoIdIn(equipoIds);
+            // jugadores → cascada BD: historial_medico, objetivos
+            jugadorRepository.deleteAllByEquipoIdIn(equipoIds);
+            // equipos → cascada BD: equipo_entrenador
+            equipoRepository.deleteAllById(equipoIds);
+        }
+
+        configuracionRepository.deleteByClubId(clubId);
+        // usuarios restantes (entrenadores, etc.) → cascada BD: permisos_usuario
+        usuarioRepository.deleteAllByClubId(clubId);
+        clubRepository.deleteById(clubId);
     }
 
     private UsuarioDTO toDTO(Usuario u) {

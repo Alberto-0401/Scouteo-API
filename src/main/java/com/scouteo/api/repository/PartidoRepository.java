@@ -2,9 +2,11 @@ package com.scouteo.api.repository;
 
 import com.scouteo.api.entity.Partido;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,4 +28,9 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
     List<Partido> findByEquipoIdIn(@Param("equipoIds") List<Long> equipoIds);
 
     Optional<Partido> findByIdAndEquipoClubId(Long id, Long clubId);
+
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM Partido p WHERE p.equipo.id IN :equipoIds")
+    void deleteAllByEquipoIdIn(@Param("equipoIds") List<Long> equipoIds);
 }
