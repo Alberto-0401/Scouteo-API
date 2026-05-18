@@ -8,8 +8,11 @@ import com.scouteo.api.entity.Equipo;
 import com.scouteo.api.entity.EquipoEntrenador;
 import com.scouteo.api.entity.Usuario;
 import com.scouteo.api.repository.ClubRepository;
+import com.scouteo.api.repository.EntrenamientoRepository;
 import com.scouteo.api.repository.EquipoEntrenadorRepository;
 import com.scouteo.api.repository.EquipoRepository;
+import com.scouteo.api.repository.JugadorRepository;
+import com.scouteo.api.repository.PartidoRepository;
 import com.scouteo.api.repository.UsuarioRepository;
 import com.scouteo.api.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,6 +30,9 @@ public class EquipoService {
     private final ClubRepository clubRepository;
     private final EquipoEntrenadorRepository equipoEntrenadorRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PartidoRepository partidoRepository;
+    private final EntrenamientoRepository entrenamientoRepository;
+    private final JugadorRepository jugadorRepository;
     private final SecurityUtils securityUtils;
 
     @Transactional(readOnly = true)
@@ -82,8 +88,12 @@ public class EquipoService {
         Long clubId = securityUtils.getCurrentClubId();
         Equipo equipo = equipoRepository.findByIdAndClubId(id, clubId)
                 .orElseThrow(() -> new EntityNotFoundException("Equipo no encontrado: " + id));
-        equipo.setActivo(false);
-        equipoRepository.save(equipo);
+
+        List<Long> equipoIds = List.of(equipo.getId());
+        partidoRepository.deleteAllByEquipoIdIn(equipoIds);
+        entrenamientoRepository.deleteAllByEquipoIdIn(equipoIds);
+        jugadorRepository.deleteAllByEquipoIdIn(equipoIds);
+        equipoRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
@@ -113,11 +123,7 @@ public class EquipoService {
 
     @Transactional
     public void quitarEntrenador(Long equipoId, Long usuarioId) {
-        equipoEntrenadorRepository.findByEquipoIdAndUsuarioIdAndActivoTrue(equipoId, usuarioId)
-                .ifPresent(ee -> {
-                    ee.setActivo(false);
-                    equipoEntrenadorRepository.save(ee);
-                });
+        equipoEntrenadorRepository.deleteByEquipoIdAndUsuarioId(equipoId, usuarioId);
     }
 
     private UsuarioDTO toUsuarioDTO(Usuario u) {
