@@ -46,6 +46,11 @@ public class ConfiguracionService {
         if (request.email() != null) config.setEmail(request.email());
         if (request.telefono() != null) config.setTelefono(request.telefono());
         if (request.temporadaActual() != null) config.setTemporadaActual(request.temporadaActual());
+        if (request.escudo() != null) {
+            try {
+                config.setEscudo(java.util.Base64.getDecoder().decode(request.escudo()));
+            } catch (IllegalArgumentException ignored) {}
+        }
 
         return toDTO(configuracionRepository.save(config));
     }

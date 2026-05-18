@@ -6,5 +6,6 @@ public record ConfiguracionUpdateRequest(
         String presidente,
         String email,
         String telefono,
-        String temporadaActual
+        String temporadaActual,
+        String escudo
 ) {}
