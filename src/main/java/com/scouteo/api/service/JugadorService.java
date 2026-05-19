@@ -111,6 +111,11 @@ public class JugadorService {
                     .orElseThrow(() -> new EntityNotFoundException("Equipo no encontrado: " + request.equipoId()));
             jugador.setEquipo(equipo);
         }
+        if (request.usuarioId() != null) {
+            Usuario usuario = usuarioRepository.findById(request.usuarioId())
+                    .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + request.usuarioId()));
+            jugador.setUsuario(usuario);
+        }
         if (request.nombre() != null) jugador.setNombre(request.nombre());
         if (request.apellidos() != null) jugador.setApellidos(request.apellidos());
         if (request.fechaNacimiento() != null) jugador.setFechaNacimiento(request.fechaNacimiento());

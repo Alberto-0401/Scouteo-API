@@ -9,6 +9,7 @@ import java.time.LocalDate;
 
 public record JugadorUpdateRequest(
         Long equipoId,
+        Long usuarioId,
         String nombre,
         String apellidos,
         LocalDate fechaNacimiento,

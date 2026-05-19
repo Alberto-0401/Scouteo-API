@@ -33,7 +33,7 @@ public class UsuarioController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('DIRECTIVA')")
+    @PreAuthorize("hasRole('DIRECTIVA') or hasRole('ENTRENADOR')")
     public ResponseEntity<UsuarioDTO> create(@Valid @RequestBody UsuarioCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.create(request));
     }
